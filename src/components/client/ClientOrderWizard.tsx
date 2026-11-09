@@ -6,7 +6,7 @@ import { submitOrderAction } from '@/app/actions/orderActions';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { formatWeekRange, formatDateEs } from '@/lib/utils';
+import { formatWeekRange, formatDateEs, formatFriendlyWeek, formatDayAndMonth } from '@/lib/utils';
 import {
   CheckCircle2,
   ChevronRight,
@@ -166,7 +166,7 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
         </div>
         <h2 className="text-2xl font-bold text-stone-900">Pedidos no habilitados</h2>
         <p className="mt-3 text-stone-600 leading-relaxed">
-          El período para recibir pedidos de la semana ({formatWeekRange(week.start_date, week.end_date)}){' '}
+          El período para recibir pedidos de la {formatFriendlyWeek(week.start_date, week.end_date).toLowerCase()}{' '}
           {week.status === 'orders_closed'
             ? 'ha finalizado. Ya no es posible enviar nuevos pedidos.'
             : 'aún no está abierto. El administrador habilitará la recepción próximamente.'}
@@ -190,7 +190,7 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
 
         <h1 className="text-3xl font-extrabold text-stone-900">¡Pedido Confirmado!</h1>
         <p className="mt-2 text-stone-600 text-base">
-          Muchas gracias, <strong className="text-stone-900">{client.name}</strong>. Ya guardamos tus viandas para la semana del {formatWeekRange(week.start_date, week.end_date)}.
+          Muchas gracias, <strong className="text-stone-900">{client.name}</strong>. Ya guardamos tus viandas para la {formatFriendlyWeek(week.start_date, week.end_date).toLowerCase()}.
         </p>
 
         {orderConfirmedAt && (
@@ -305,7 +305,7 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
                     <span className="text-xs font-bold tracking-wider uppercase text-stone-500">
                       {day.day_name}
                     </span>
-                    <span className="text-xs text-stone-400">· {formatDateEs(day.date)}</span>
+                    <span className="text-xs text-stone-400">· {formatDayAndMonth(day.date)}</span>
                   </div>
 
                   {meal ? (
@@ -403,7 +403,7 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
       {/* Barra de progreso de días */}
       <div className="bg-white rounded-2xl border border-warm-200 p-3 sm:p-4 shadow-xs">
         <div className="flex items-center justify-between text-xs font-bold text-stone-500 mb-2 px-1">
-          <span>Semana {formatWeekRange(week.start_date, week.end_date)}</span>
+          <span>{formatFriendlyWeek(week.start_date, week.end_date)}</span>
           <span className="text-brand-700">Día {currentStep + 1} de {days.length}</span>
         </div>
 
@@ -444,8 +444,8 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
             {currentDay.day_name}
           </h2>
         </div>
-        <p className="text-xs sm:text-sm text-stone-500 mt-1 capitalize">
-          {formatDateEs(currentDay.date)}
+        <p className="text-xs sm:text-sm text-stone-500 mt-0.5 capitalize">
+          {formatDayAndMonth(currentDay.date)}
         </p>
       </div>
 
@@ -495,17 +495,6 @@ export function ClientOrderWizard({ client, week, initialOrder }: ClientOrderWiz
                       {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
                     </div>
                   </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between pt-2 border-t border-warm-100">
-                  <span className="text-xs font-semibold text-stone-500">
-                    {isSelected ? '✓ Seleccionado para este día' : 'Tocar para seleccionar'}
-                  </span>
-                  {isSelected && (
-                    <Badge variant="success" size="sm">
-                      Elegido
-                    </Badge>
-                  )}
                 </div>
               </div>
             );

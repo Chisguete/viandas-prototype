@@ -17,6 +17,7 @@ import {
 import { hashAccessCode, maskAccessCode } from './security';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 
 // Local storage file path for persistent offline/local development when Supabase is not connected
 const LOCAL_DB_PATH = path.join(process.cwd(), '.local-db.json');
@@ -34,10 +35,10 @@ interface LocalDatabase {
 function getInitialLocalData(): LocalDatabase {
   const now = new Date().toISOString();
   
-  // Clientes iniciales basados en la operatoria real del PDF
+  // Clientes iniciales basados en la operatoria real del PDF (usando UUIDs estándar RFC-4122)
   const initialClients: Client[] = [
     {
-      id: 'c1000000-0000-0000-0000-000000000001',
+      id: 'c1000000-0000-4000-a000-000000000001',
       name: 'Valentín Ramiro',
       access_code_hash: hashAccessCode('ramiro123'),
       access_code_hint: 'RAM***',
@@ -48,7 +49,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000002',
+      id: 'c1000000-0000-4000-a000-000000000002',
       name: 'Lidia',
       access_code_hash: hashAccessCode('lidia'),
       access_code_hint: 'LID***',
@@ -59,7 +60,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000003',
+      id: 'c1000000-0000-4000-a000-000000000003',
       name: 'Sonia',
       access_code_hash: hashAccessCode('sonia'),
       access_code_hint: 'SON***',
@@ -70,7 +71,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000004',
+      id: 'c1000000-0000-4000-a000-000000000004',
       name: 'Gonzalo',
       access_code_hash: hashAccessCode('gonzalo'),
       access_code_hint: 'GON***',
@@ -81,7 +82,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000005',
+      id: 'c1000000-0000-4000-a000-000000000005',
       name: 'Ernesto',
       access_code_hash: hashAccessCode('ernesto'),
       access_code_hint: 'ERN***',
@@ -92,7 +93,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000006',
+      id: 'c1000000-0000-4000-a000-000000000006',
       name: 'Valeria G.',
       access_code_hash: hashAccessCode('valeria'),
       access_code_hint: 'VAL***',
@@ -103,7 +104,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000007',
+      id: 'c1000000-0000-4000-a000-000000000007',
       name: 'Claudia Diabet',
       access_code_hash: hashAccessCode('claudia'),
       access_code_hint: 'CLA***',
@@ -114,7 +115,7 @@ function getInitialLocalData(): LocalDatabase {
       updated_at: now,
     },
     {
-      id: 'c1000000-0000-0000-0000-000000000008',
+      id: 'c1000000-0000-4000-a000-000000000008',
       name: 'Gabriel 103',
       access_code_hash: hashAccessCode('gabriel103'),
       access_code_hint: 'GAB***',
@@ -126,8 +127,8 @@ function getInitialLocalData(): LocalDatabase {
     },
   ];
 
-  // Semana activa
-  const weekId = 'w1000000-0000-0000-0000-000000000001';
+  // Semana activa (UUID estándar RFC-4122)
+  const weekId = 'a1000000-0000-4000-a000-000000000001';
   const initialWeeks: Week[] = [
     {
       id: weekId,
@@ -142,11 +143,11 @@ function getInitialLocalData(): LocalDatabase {
   ];
 
   const daysDef = [
-    { id: 'd1000000-0000-0000-0000-000000000001', name: 'Lunes', date: '2026-11-09', order: 0 },
-    { id: 'd1000000-0000-0000-0000-000000000002', name: 'Martes', date: '2026-11-10', order: 1 },
-    { id: 'd1000000-0000-0000-0000-000000000003', name: 'Miércoles', date: '2026-11-11', order: 2 },
-    { id: 'd1000000-0000-0000-0000-000000000004', name: 'Jueves', date: '2026-11-12', order: 3 },
-    { id: 'd1000000-0000-0000-0000-000000000005', name: 'Viernes', date: '2026-11-13', order: 4 },
+    { id: 'd1000000-0000-4000-a000-000000000001', name: 'Lunes', date: '2026-11-09', order: 0 },
+    { id: 'd1000000-0000-4000-a000-000000000002', name: 'Martes', date: '2026-11-10', order: 1 },
+    { id: 'd1000000-0000-4000-a000-000000000003', name: 'Miércoles', date: '2026-11-11', order: 2 },
+    { id: 'd1000000-0000-4000-a000-000000000004', name: 'Jueves', date: '2026-11-12', order: 3 },
+    { id: 'd1000000-0000-4000-a000-000000000005', name: 'Viernes', date: '2026-11-13', order: 4 },
   ];
 
   const initialDays: Day[] = daysDef.map((d) => ({
@@ -208,7 +209,7 @@ function getInitialLocalData(): LocalDatabase {
 
   let mealCounter = 1;
   const initialMeals: Meal[] = rawMeals.map((rm) => {
-    const mealId = `m1000000-0000-0000-0000-${String(mealCounter++).padStart(12, '0')}`;
+    const mealId = `e1000000-0000-4000-a000-${String(mealCounter++).padStart(12, '0')}`;
     const day = initialDays[rm.d];
     return {
       id: mealId,
@@ -233,33 +234,55 @@ function getInitialLocalData(): LocalDatabase {
   };
 }
 
-let memoryDb: LocalDatabase | null = null;
+// Singleton global para mantener los datos en memoria viva durante todo el ciclo de ejecución
+const globalForDb = globalThis as unknown as {
+  localDbInstance?: LocalDatabase;
+};
 
 function loadLocalDb(): LocalDatabase {
-  if (memoryDb) return memoryDb;
+  if (globalForDb.localDbInstance) {
+    return globalForDb.localDbInstance;
+  }
 
   try {
     if (fs.existsSync(LOCAL_DB_PATH)) {
       const data = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
-      memoryDb = JSON.parse(data);
-      return memoryDb!;
+      const parsed: LocalDatabase = JSON.parse(data);
+
+      // Auto-migración si contenía IDs antiguos no compatibles con UUID
+      if (parsed.weeks && parsed.weeks.some((w: any) => w.id.startsWith('w1000'))) {
+        globalForDb.localDbInstance = getInitialLocalData();
+        saveLocalDb(globalForDb.localDbInstance);
+        return globalForDb.localDbInstance;
+      }
+
+      globalForDb.localDbInstance = parsed;
+      return globalForDb.localDbInstance!;
     }
   } catch (err) {
     console.warn('No se pudo cargar .local-db.json, usando memoria:', err);
   }
 
-  memoryDb = getInitialLocalData();
-  saveLocalDb(memoryDb);
-  return memoryDb;
+  globalForDb.localDbInstance = getInitialLocalData();
+  saveLocalDb(globalForDb.localDbInstance);
+  return globalForDb.localDbInstance;
 }
 
+let saveDebounceTimer: NodeJS.Timeout | null = null;
+
 function saveLocalDb(db: LocalDatabase) {
-  memoryDb = db;
-  try {
-    fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
-  } catch (err) {
-    console.warn('No se pudo persistir .local-db.json:', err);
-  }
+  globalForDb.localDbInstance = db;
+  // Guardado asíncrono para no bloquear el hilo de ejecución principal
+  if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+  saveDebounceTimer = setTimeout(() => {
+    try {
+      fs.writeFile(LOCAL_DB_PATH, JSON.stringify(db, null, 2), 'utf-8', (err) => {
+        if (err) console.warn('Error al escribir .local-db.json:', err);
+      });
+    } catch (err) {
+      console.warn('No se pudo persistir .local-db.json:', err);
+    }
+  }, 20);
 }
 
 // ----------------------------------------------------
@@ -341,7 +364,7 @@ export async function dbCreateClient(clientData: {
 
   const db = loadLocalDb();
   const newClient: Client = {
-    id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    id: crypto.randomUUID(),
     name: clientData.name,
     access_code_hash: hash,
     access_code_hint: hint,
@@ -419,7 +442,6 @@ export async function dbToggleClientActive(id: string): Promise<Client> {
 export async function dbGetActiveWeek(): Promise<WeekWithDetails | null> {
   if (isSupabaseConfigured()) {
     const supabase = createAdminClient();
-    // Prioridad: orders_open primero, luego published, luego la última semana
     const { data: weeks } = await supabase
       .from('weeks')
       .select('*, days(*, meals(*))')
@@ -428,10 +450,8 @@ export async function dbGetActiveWeek(): Promise<WeekWithDetails | null> {
 
     if (!weeks || weeks.length === 0) return null;
 
-    // Buscar una semana que esté en orders_open, o bien la primera
     const active = weeks.find((w: any) => w.status === 'orders_open') || weeks[0];
     
-    // Ordenar días y platos
     active.days.sort((a: any, b: any) => a.display_order - b.display_order);
     active.days.forEach((day: any) => {
       day.meals.sort((a: any, b: any) => a.display_order - b.display_order);
@@ -573,7 +593,7 @@ export async function dbCreateWeek(data: {
   }
 
   const db = loadLocalDb();
-  const weekId = `w_${Date.now()}`;
+  const weekId = crypto.randomUUID();
   const newWeek: Week = {
     id: weekId,
     start_date: data.start_date,
@@ -588,7 +608,7 @@ export async function dbCreateWeek(data: {
   db.weeks.push(newWeek);
 
   data.days.forEach((d, dIdx) => {
-    const dayId = `d_${Date.now()}_${dIdx}`;
+    const dayId = crypto.randomUUID();
     db.days.push({
       id: dayId,
       week_id: weekId,
@@ -598,9 +618,9 @@ export async function dbCreateWeek(data: {
       created_at: now,
     });
 
-    d.meals.forEach((m, mIdx) => {
+    d.meals.forEach((m) => {
       db.meals.push({
-        id: `m_${Date.now()}_${dIdx}_${mIdx}`,
+        id: crypto.randomUUID(),
         day_id: dayId,
         name: m.name,
         description: m.description,
@@ -656,8 +676,6 @@ export async function dbDuplicateWeek(
   const source = await dbGetWeekWithDetails(sourceWeekId);
   if (!source) throw new Error('Semana fuente no encontrada');
 
-  // Calcular desplazamiento de días para sincronizar fechas
-  const sourceStart = new Date(source.start_date);
   const targetStart = new Date(newStartDate);
 
   const daysToClone = source.days.map((day, idx) => {
@@ -770,7 +788,6 @@ export async function dbSaveClientOrder(
         })
         .eq('id', orderId);
 
-      // Eliminar items previos para reinsertar la selección actualizada
       await supabase.from('order_items').delete().eq('order_id', orderId);
     } else {
       const { data: newOrder, error: orderErr } = await supabase
@@ -813,10 +830,9 @@ export async function dbSaveClientOrder(
     existing.status = 'confirmed';
     existing.confirmed_at = now;
     existing.updated_at = now;
-    // Limpiar items existentes
     db.order_items = db.order_items.filter((i) => i.order_id !== orderId);
   } else {
-    orderId = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    orderId = crypto.randomUUID();
     existing = {
       id: orderId,
       client_id: clientId,
@@ -829,9 +845,9 @@ export async function dbSaveClientOrder(
     db.orders.push(existing);
   }
 
-  items.forEach((it, idx) => {
+  items.forEach((it) => {
     db.order_items.push({
-      id: `it_${Date.now()}_${idx}`,
+      id: crypto.randomUUID(),
       order_id: orderId,
       day_id: it.day_id,
       meal_id: it.meal_id,
@@ -846,7 +862,7 @@ export async function dbSaveClientOrder(
 }
 
 // ----------------------------------------------------
-// DASHBOARD METRICS & SUMMARY STATS
+// DASHBOARD METRICS & SUMMARY STATS (OPTIMIZADO EN 1 PASO)
 // ----------------------------------------------------
 
 export async function dbGetWeekSummaryStats(weekId: string): Promise<WeekSummaryStats> {
@@ -859,29 +875,82 @@ export async function dbGetWeekSummaryStats(weekId: string): Promise<WeekSummary
   const clientsResponded: ClientSummary[] = [];
   const clientsPending: ClientSummary[] = [];
 
-  for (const client of activeClients) {
-    const order = await dbGetClientOrderForWeek(client.id, weekId);
-    if (order && order.status === 'confirmed') {
-      clientsResponded.push({
-        id: client.id,
-        name: client.name,
-        general_preferences: client.general_preferences || '',
-        internal_notes: client.internal_notes || '',
-        active: client.active,
-        access_code_hint: client.access_code_hint || '',
-        has_order: true,
-        order,
-      });
-    } else {
-      clientsPending.push({
-        id: client.id,
-        name: client.name,
-        general_preferences: client.general_preferences || '',
-        internal_notes: client.internal_notes || '',
-        active: client.active,
-        access_code_hint: client.access_code_hint || '',
-        has_order: false,
-      });
+  if (isSupabaseConfigured()) {
+    const supabase = createAdminClient();
+    const { data: orders } = await supabase
+      .from('orders')
+      .select('*, items:order_items(*, meal:meals(*), day:days(*))')
+      .eq('week_id', weekId)
+      .eq('status', 'confirmed');
+
+    const ordersMap = new Map((orders || []).map((o: any) => [o.client_id, o]));
+
+    for (const client of activeClients) {
+      const order = ordersMap.get(client.id) as OrderWithItems | undefined;
+      if (order) {
+        clientsResponded.push({
+          id: client.id,
+          name: client.name,
+          general_preferences: client.general_preferences || '',
+          internal_notes: client.internal_notes || '',
+          active: client.active,
+          access_code_hint: client.access_code_hint || '',
+          has_order: true,
+          order,
+        });
+      } else {
+        clientsPending.push({
+          id: client.id,
+          name: client.name,
+          general_preferences: client.general_preferences || '',
+          internal_notes: client.internal_notes || '',
+          active: client.active,
+          access_code_hint: client.access_code_hint || '',
+          has_order: false,
+        });
+      }
+    }
+  } else {
+    const db = loadLocalDb();
+    const confirmedOrders = db.orders.filter(
+      (o) => o.week_id === weekId && o.status === 'confirmed'
+    );
+    const ordersMap = new Map();
+    for (const ord of confirmedOrders) {
+      const items = db.order_items
+        .filter((i) => i.order_id === ord.id)
+        .map((item) => ({
+          ...item,
+          meal: db.meals.find((m) => m.id === item.meal_id),
+          day: db.days.find((d) => d.id === item.day_id),
+        }));
+      ordersMap.set(ord.client_id, { ...ord, items });
+    }
+
+    for (const client of activeClients) {
+      const order = ordersMap.get(client.id);
+      if (order) {
+        clientsResponded.push({
+          id: client.id,
+          name: client.name,
+          general_preferences: client.general_preferences || '',
+          internal_notes: client.internal_notes || '',
+          active: client.active,
+          access_code_hint: client.access_code_hint || '',
+          has_order: true,
+          order,
+        });
+      } else {
+        clientsPending.push({
+          id: client.id,
+          name: client.name,
+          general_preferences: client.general_preferences || '',
+          internal_notes: client.internal_notes || '',
+          active: client.active,
+          access_code_hint: client.access_code_hint || '',
+          has_order: false,
+        });
+      }
     }
   }
 
@@ -909,6 +978,52 @@ export async function dbGetDayMealTally(weekId: string): Promise<DayMealTally[]>
   const clients = await dbGetAllClients();
   const clientMap = new Map(clients.map((c) => [c.id, c.name]));
 
+  // Indexar pedidos en 1 solo paso O(N)
+  const itemsByDayAndMeal = new Map<string, { clientName: string; comments: string; quantity: number }[]>();
+
+  if (isSupabaseConfigured()) {
+    const supabase = createAdminClient();
+    const { data: items } = await supabase
+      .from('order_items')
+      .select('*, order:orders!inner(client_id, week_id, status)')
+      .eq('order.week_id', weekId)
+      .eq('order.status', 'confirmed');
+
+    if (items) {
+      for (const it of items) {
+        const key = `${it.day_id}_${it.meal_id}`;
+        const list = itemsByDayAndMeal.get(key) || [];
+        list.push({
+          clientName: clientMap.get(it.order.client_id) || 'Cliente',
+          comments: it.comments || '',
+          quantity: it.quantity || 1,
+        });
+        itemsByDayAndMeal.set(key, list);
+      }
+    }
+  } else {
+    const db = loadLocalDb();
+    const confirmedOrderMap = new Map(
+      db.orders
+        .filter((o) => o.week_id === weekId && o.status === 'confirmed')
+        .map((o) => [o.id, o.client_id])
+    );
+
+    for (const it of db.order_items) {
+      const clientId = confirmedOrderMap.get(it.order_id);
+      if (clientId) {
+        const key = `${it.day_id}_${it.meal_id}`;
+        const list = itemsByDayAndMeal.get(key) || [];
+        list.push({
+          clientName: clientMap.get(clientId) || 'Cliente',
+          comments: it.comments || '',
+          quantity: it.quantity || 1,
+        });
+        itemsByDayAndMeal.set(key, list);
+      }
+    }
+  }
+
   const result: DayMealTally[] = [];
 
   for (const day of week.days) {
@@ -920,52 +1035,10 @@ export async function dbGetDayMealTally(weekId: string): Promise<DayMealTally[]>
     };
 
     for (const meal of day.meals) {
-      // Buscar todos los pedidos confirmados para este plato y día
-      let clientsForMeal: { clientName: string; comments: string; quantity: number }[] = [];
-
-      if (isSupabaseConfigured()) {
-        const supabase = createAdminClient();
-        const { data: items } = await supabase
-          .from('order_items')
-          .select('*, order:orders!inner(client_id, week_id, status)')
-          .eq('day_id', day.id)
-          .eq('meal_id', meal.id)
-          .eq('order.week_id', weekId)
-          .eq('order.status', 'confirmed');
-
-        if (items) {
-          clientsForMeal = items.map((it: any) => ({
-            clientName: clientMap.get(it.order.client_id) || 'Cliente',
-            comments: it.comments || '',
-            quantity: it.quantity || 1,
-          }));
-        }
-      } else {
-        const db = loadLocalDb();
-        const confirmedOrderIds = new Set(
-          db.orders
-            .filter((o) => o.week_id === weekId && o.status === 'confirmed')
-            .map((o) => o.id)
-        );
-
-        const items = db.order_items.filter(
-          (i) => i.day_id === day.id && i.meal_id === meal.id && confirmedOrderIds.has(i.order_id)
-        );
-
-        clientsForMeal = items.map((it) => {
-          const ord = db.orders.find((o) => o.id === it.order_id);
-          const cName = ord ? clientMap.get(ord.client_id) || 'Cliente' : 'Cliente';
-          return {
-            clientName: cName,
-            comments: it.comments || '',
-            quantity: it.quantity || 1,
-          };
-        });
-      }
-
+      const key = `${day.id}_${meal.id}`;
+      const clientsForMeal = itemsByDayAndMeal.get(key) || [];
       const totalQuantity = clientsForMeal.reduce((sum, c) => sum + c.quantity, 0);
 
-      // Incluir plato en la lista (siempre para el menú o si tiene al menos 0 pedidos)
       dayTally.meals.push({
         mealId: meal.id,
         mealName: meal.name,
@@ -980,4 +1053,3 @@ export async function dbGetDayMealTally(weekId: string): Promise<DayMealTally[]>
 
   return result;
 }
-

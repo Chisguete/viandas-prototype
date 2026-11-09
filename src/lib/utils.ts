@@ -6,6 +6,27 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const MONTH_NAMES = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+];
+
+/**
+ * Devuelve únicamente el día y el mes (ej: "9 de noviembre")
+ * para no repetir el nombre del día en subtítulos.
+ */
+export function formatDayAndMonth(dateStr: string): string {
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const day = parseInt(parts[2], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    return `${day} de ${MONTH_NAMES[month] || ''}`;
+  } catch {
+    return dateStr;
+  }
+}
+
 export function formatDateEs(dateStr: string): string {
   try {
     const [year, month, day] = dateStr.split('-').map(Number);
@@ -30,8 +51,39 @@ export function formatShortDate(dateStr: string): string {
   }
 }
 
-export function formatWeekRange(startDate: string, endDate: string): string {
-  return `${formatShortDate(startDate)} al ${formatShortDate(endDate)}`;
+/**
+ * Formato claro y legible en español:
+ * Ej: "del 9 al 13 de Noviembre" (o "del 30 de Octubre al 3 de Noviembre")
+ * evitando la repetición confusa de barras y años (09/11/2026 al 13/11/2026).
+ */
+export function formatWeekRange(startDateStr: string, endDateStr: string): string {
+  try {
+    const startParts = startDateStr.split('-').map(Number);
+    const endParts = endDateStr.split('-').map(Number);
+
+    const startDay = startParts[2];
+    const startMonth = startParts[1] - 1;
+    const endDay = endParts[2];
+    const endMonth = endParts[1] - 1;
+
+    // Si están dentro del mismo mes
+    if (startMonth === endMonth) {
+      const monthCapitalized =
+        MONTH_NAMES[startMonth].charAt(0).toUpperCase() + MONTH_NAMES[startMonth].slice(1);
+      return `del ${startDay} al ${endDay} de ${monthCapitalized}`;
+    }
+
+    // Si cruzan de mes
+    const m1 = MONTH_NAMES[startMonth].charAt(0).toUpperCase() + MONTH_NAMES[startMonth].slice(1);
+    const m2 = MONTH_NAMES[endMonth].charAt(0).toUpperCase() + MONTH_NAMES[endMonth].slice(1);
+    return `del ${startDay} de ${m1} al ${endDay} de ${m2}`;
+  } catch {
+    return `del ${startDateStr} al ${endDateStr}`;
+  }
+}
+
+export function formatFriendlyWeek(startDateStr: string, endDateStr: string): string {
+  return `Semana ${formatWeekRange(startDateStr, endDateStr)}`;
 }
 
 export function getStatusBadge(status: WeekStatus): {
@@ -84,4 +136,3 @@ export function getStatusBadge(status: WeekStatus): {
       };
   }
 }
-
